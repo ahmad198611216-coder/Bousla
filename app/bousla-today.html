@@ -140,6 +140,22 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(-
 .signal{display:inline-block;border-radius:999px;padding:3px 14px;font-weight:800;font-size:.92rem}
 .signal.req{background:var(--good);color:#fff}.signal.stag{background:var(--bad);color:#fff}.signal.mixed{background:var(--accent);color:var(--accent-ink)}.signal.none{background:var(--soft);color:var(--fg)}
 .src a{color:inherit}
+/* assistant */
+.fab{position:fixed;inset-inline-end:16px;bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:20;font:inherit;font-weight:800;border:0;border-radius:999px;padding:13px 20px;background:var(--accent);color:var(--accent-ink);box-shadow:0 8px 24px rgba(0,0,0,.25);cursor:pointer}
+.chat{position:fixed;inset-inline-end:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));z-index:30;width:min(400px,calc(100vw - 24px));height:min(600px,calc(100dvh - 90px));background:var(--card);border:1px solid var(--line);border-radius:20px;box-shadow:0 18px 50px rgba(0,0,0,.3);display:grid;grid-template-rows:auto 1fr auto auto;grid-template-columns:minmax(0,1fr);overflow:hidden}
+.chat-h{background:var(--navy);color:#fff;padding:12px 16px;display:flex;align-items:center;justify-content:space-between;gap:8px}
+.chat-h b{font-size:1rem}.chat-h button{font:inherit;background:transparent;border:0;color:#fff;font-size:1.3rem;cursor:pointer;line-height:1}
+.msgs{overflow-y:auto;overflow-x:hidden;padding:14px;display:grid;grid-template-columns:minmax(0,1fr);gap:10px;align-content:start}
+.msg{max-width:88%;padding:10px 14px;border-radius:16px;line-height:1.6;white-space:pre-line;overflow-wrap:anywhere}
+.msg.bot{background:var(--soft);justify-self:start;border-start-start-radius:4px}
+.msg.me{background:var(--navy);color:#fff;justify-self:end;border-start-end-radius:4px}
+.msg a{color:inherit;font-weight:700}
+.msg .acts{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.msg .acts button,.sugg button{font:inherit;font-size:.85rem;font-weight:700;border:1px solid var(--line);background:var(--card);color:var(--fg);border-radius:999px;padding:4px 12px;cursor:pointer}
+.sugg{display:flex;gap:6px;overflow-x:auto;padding:0 12px 8px}
+.sugg button{white-space:nowrap}
+.chat form{display:flex;gap:8px;padding:10px 12px;border-top:1px solid var(--line)}
+.chat input{flex:1;min-width:0;font:inherit;color:var(--fg);background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
@@ -327,6 +343,13 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(-
     </div>
   </section>
 </main>
+<button class="fab" id="bot-open" type="button"></button>
+<div class="chat" id="bot" role="dialog" aria-modal="false" hidden>
+  <div class="chat-h"><b id="bot-title"></b><button type="button" id="bot-close">✕</button></div>
+  <div class="msgs" id="bot-msgs" aria-live="polite"></div>
+  <div class="sugg" id="bot-sugg"></div>
+  <form id="bot-form"><input id="bot-in" autocomplete="off" maxlength="200"><button class="btn" type="submit" id="bot-send"></button></form>
+</div>
 </div>
 
 <script>
@@ -987,7 +1010,92 @@ const champ = (function(){
 function loadBoard(){ champ.load(); }
 
 renderStreak(); renderDots();
+
+// ---------- assistant (free, answers from Bousla's own data; nothing is sent anywhere) ----------
+(function(){
+  const norm = x => (x||"").toLowerCase().replace(/[ً-ٰٟـ]/g,"").replace(/[أإآ]/g,"ا").replace(/ة/g,"ه").replace(/ى/g,"ي").replace(/[؟?!.,،«»"']/g," ").replace(/\s+/g," ").trim();
+  const has = (q, words) => words.some(w => q.includes(norm(w)));
+  // extra names people type for each major (index in MAJORS_ALL)
+  const ALIAS = {0:["طب","طبيب","دكتور","medicine","doctor"],1:["اسنان","dentist"],2:["صيدل","pharma"],3:["تمريض","ممرض","nurs"],4:["علاج طبيعي","physio"],5:["تغذيه","nutrition","diet"],6:["مدني","civil"],7:["كهرباء","كهربائي","electrical"],8:["ميكانيك","mechanical"],9:["عماره","معماري","architect"],10:["حاسوب","حاسب","برمجه","مبرمج","كمبيوتر","computer","programming"],11:["سيبراني","امن معلومات","cyber","hacking"],12:["ذكاء اصطناعي","بيانات","data","ai"],13:["اداره اعمال","business"],14:["محاسب","accounting"],15:["تمويل","مصارف","بنوك","مالي","finance","bank"],16:["تسويق","marketing"],17:["قانون","حقوق","محامي","law"],18:["علم نفس","نفسي","psycholog"],19:["تربيه","تعليم","معلم","مدرس","teach","education"],20:["ترجمه","لغات","translation","language"],21:["سياسه","علاقات دوليه","politic"],22:["اعلام","صحافه","media","journalism"],23:["تصميم","جرافيك","graphic","design"],24:["كيمياء","chemistry"],25:["احياء","biology"],26:["رياضيات","math"],27:["بيئه","environment"]};
+  const CALIAS = {qa:["قطر","qatar","doha","الدوحه"],sa:["السعوديه","سعودي","saudi","ksa","الرياض"],ae:["الامارات","اماراتي","uae","emirates","دبي","ابوظبي"],kw:["الكويت","كويت","kuwait"],om:["عمان","سلطنه","oman"],bh:["البحرين","bahrain"],jo:["الاردن","اردن","jordan","توجيهي"],eg:["مصر","مصري","egypt","تنسيق","ثانويه عامه"]};
+  function findMajor(q){
+    let best=-1, len=0;
+    MAJORS_ALL.forEach((m,i) => { [m.ar.n, m.en.n, ...(ALIAS[i]||[])].forEach(n => { const k=norm(n); if (k.length>=2 && (" "+q+" ").includes(k.length<4 ? " "+k+" " : k) && k.length>len){ best=i; len=k.length; } }); });
+    // "طب" alone also matches inside "طب اسنان": prefer the longer name, done by len
+    return best;
+  }
+  function findCountry(q){ for (const id in CALIAS) if (CALIAS[id].some(w => (" "+q+" ").includes(norm(w).length<4 ? " "+norm(w)+" " : norm(w)))) return id; return null; }
+
+  const box=$("bot"), msgs=$("bot-msgs");
+  function add(text, who, acts){
+    const d=el("div","msg "+who); d.textContent=text;
+    if (acts && acts.length){ const a=el("div","acts"); acts.forEach(([label,fn]) => { const b=el("button",null,label); b.type="button"; b.addEventListener("click", fn); a.append(b); }); d.append(a); }
+    msgs.append(d); msgs.scrollTop = msgs.scrollHeight;
+  }
+  const go = (tab) => () => { show(tab); closeBot(); window.scrollTo({top:0,behavior:"smooth"}); };
+  const link = (url) => () => window.open(url, "_blank", "noopener");
+  function majorText(i){ const m=MAJORS[i]; return m.n+"\n"+m.d+"\n\n"+t("📚 ستدرس: ","📚 You'll study: ")+m.s.join("، ")+"\n"+t("💼 ستعمل في: ","💼 You'll work in: ")+m.c.join("، ")+"\n"+t("⭐ يحتاج: ","⭐ It needs: ")+m.k.join("، "); }
+  function countryText(c){ return c.f+" "+c[LANG]+"\n"+c.how[LANG]+"\n\n"+t("روابط التقديم الرسمية:","Official application links:")+"\n"+c.portals.map(p=>"• "+p[LANG]+": "+p.u).join("\n"); }
+  function demandText(i, c){
+    if (c.id==="jo"){ const d=JO_DEMAND[i]; return d ? d[LANG] : t("هذا التخصص ليس في قائمة المطلوب ولا المشبع في الأردن، أي أن الطلب عليه متوسط في الوظائف الحكومية.","In Jordan this major is on neither the needed nor the saturated list, so government demand is average."); }
+    return c.demand[LANG];
+  }
+  function answer(raw){
+    const q = norm(raw);
+    const mi = findMajor(q), ci = findCountry(q);
+    const c = ci ? COUNTRIES.find(x=>x.id===ci) : null;
+    const wantsDemand = has(q,["مطلوب","مشبع","تشبع","راكد","سوق العمل","وظائف","فرص","بطاله","demand","saturat","jobs","market"]);
+    const wantsApply = has(q,["تقديم","اقدم","قبول","تسجيل","جامع","ادرس","اين","بعث","منح","apply","admission","universit","scholarship","where"]);
+    if (mi>=0 && c){
+      uni.m=mi; uni.c=c.id; store.set("uni_country", c.id); renderUni();
+      return add(t("في "+c.ar+" لتخصص "+MAJORS[mi].n+":\n","For "+MAJORS[mi].n+" in "+c.en+":\n")+"📊 "+demandText(mi,c)+"\n\n"+countryText(c), "bot", [[t("🎓 افتح الجامعات والروابط","🎓 Open universities and links"), go("uni")]]);
+    }
+    if (mi>=0){
+      uni.m=mi; renderUni();
+      if (wantsDemand) return add(t("مؤشر الطلب يختلف من دولة لأخرى. الدولة الوحيدة التي تنشر قائمة رسمية لكل تخصص هي الأردن:\n📊 ","Demand differs by country. Only Jordan publishes an official per-major list:\n📊 ")+demandText(mi, COUNTRIES.find(x=>x.id==="jo"))+t("\n\nاكتب اسم دولتك مع التخصص لأعطيك مصدرها الرسمي.","\n\nType your country with the major and I'll give you its official source."), "bot", [[t("🎓 اختر دولتك","🎓 Pick your country"), go("uni")]]);
+      return add(majorText(mi), "bot", [[t("🎓 أين أدرسه؟","🎓 Where to study it?"), go("uni")], [t("🎮 العب خمّن التخصص","🎮 Play Guess the major"), go("game")]]);
+    }
+    if (c && (wantsApply || q.split(" ").length<=3)) { uni.c=c.id; store.set("uni_country", c.id); renderUni(); return add(countryText(c)+(wantsDemand ? "\n\n📊 "+c.demand[LANG] : ""), "bot", [[t("🎓 الجامعات في "+c.ar,"🎓 Universities in "+c.en), go("uni")]]); }
+    if (c && wantsDemand) return add("📊 "+c.demand[LANG]+"\n"+t("المصدر: ","Source: ")+c.demand.src, "bot");
+    if (wantsDemand) return add(t("لا نعرض نسب تشبّع مخترعة. الأردن هو الدولة الوحيدة من الدول الثماني التي تنشر قائمة رسمية بالتخصصات المطلوبة والمشبعة. اكتب اسم التخصص ودولتك، مثل: «الأمن السيبراني في الأردن».","We don't show made-up saturation rates. Of the eight countries, only Jordan publishes an official list of needed and saturated majors. Type a major and your country, e.g. “cybersecurity in Jordan”."), "bot");
+    if (has(q,["لا اعرف","محتار","حاير","ماذا ادرس","شو ادرس","يناسبني","ميول","اختبار","مقياس","تقرير","test","quiz","which major","not sure","confused"]))
+      return add(t("لا بأس، هذا طبيعي! ابدأ باختبار بوصلة الكامل: يقيس ميولك وقدراتك وقيمك ويعطيك تقريرًا بالتخصصات الأقرب إليك. وللتسلية اليومية جرّب «اكتشف نفسك».","That's normal! Start with the full Bousla test: it measures your interests, abilities and values and gives you a report of the closest majors. For a daily taste, try “Discover yourself”."), "bot", [[t("🧭 ابدأ الاختبار","🧭 Start the test"), () => { location.href="/"; }], [t("💡 اكتشف نفسك","💡 Discover yourself"), go("self")]]);
+    if (has(q,["جائز","بطل","فوز","اربح","ربح","لوحه","prize","champion","win","leaderboard"]))
+      return add(PRIZE[LANG]+t("\nتُحسب زيارة واحدة في اليوم، وتحتاج اسمًا مستعارًا فقط.","\nOne visit counts per day, and you only need a nickname."), "bot", [[t("🏆 لوحة الأبطال","🏆 Champions"), go("champ")]]);
+    if (has(q,["لعب","لعبه","سنيك","مسار","العاب","game","snake","play"]))
+      return add(t("عندنا لعبتان: «خمّن التخصص» (5 جولات يومية) و«مسار البوصلة» (12 مرحلة، تجمع فيها رموز مجال التخصص).","We have two games: “Guess the major” (5 daily rounds) and “Compass Path” (12 levels where you collect the major's field icons)."), "bot", [[t("🐍 مسار البوصلة","🐍 Compass Path"), go("snake")], [t("🧩 خمّن التخصص","🧩 Guess the major"), go("game")]]);
+    if (has(q,["تحميل","تنزيل","حمل","جوجل بلاي","بلاي","اندرويد","تطبيق","download","google play","android","install","tester"]))
+      return add(t("تطبيق بوصلة لأندرويد في مرحلة الاختبار قبل إطلاقه على Google Play. انضم للمختبرين من صفحة الانضمام (3 خطوات سريعة).","The Bousla Android app is in testing before its Google Play launch. Join the testers from the join page (3 quick steps)."), "bot", [[t("📲 صفحة الانضمام","📲 Join page"), () => { location.href="/join.html"; }]]);
+    if (has(q,["خصوصيه","بيانات","رقم","اسمي","privacy","data","personal"]))
+      return add(t("لا نطلب اسمك الحقيقي ولا رقمك. لوحة الأبطال تحتاج اسمًا مستعارًا فقط، وإجاباتك اليومية محفوظة على جهازك. وهذا المساعد لا يرسل أسئلتك إلى أي مكان.","We never ask for your real name or number. The board needs only a nickname, and your daily answers stay on your device. This assistant doesn't send your questions anywhere."), "bot");
+    if (has(q,["انجليزي","english","عربي","arabic","لغه","language"]))
+      return add(t("يمكنك تبديل اللغة من زر English أعلى الصفحة.","You can switch language with the العربية button at the top."), "bot", [[T("langBtn"), () => $("lang").click()]]);
+    if (has(q,["مرحبا","هلا","السلام","اهلا","hi","hello","hey"]))
+      return add(t("أهلًا بك! اسألني عن أي تخصص، أو أين تدرسه وكيف تتقدّم في دولتك.","Hi! Ask me about any major, or where to study it and how to apply in your country."), "bot");
+    if (has(q,["شكرا","thanks","thank"])) return add(t("العفو! بالتوفيق في اختيارك 🌟","You're welcome! Good luck with your choice 🌟"), "bot");
+    add(t("لم أفهم سؤالك تمامًا. جرّب أن تكتب اسم تخصص أو دولة، مثل: «التمريض في قطر» أو «هل المحاسبة مطلوبة؟». ويمكنك إرسال سؤالك لفريق بوصلة.","I didn't quite get that. Try a major or a country, like “nursing in Qatar” or “is accounting in demand?”. You can also send your question to the Bousla team."), "bot", [[t("✉️ راسل فريق بوصلة","✉️ Message the Bousla team"), link("https://app-testers-feedback.vercel.app")]]);
+  }
+  const SUGG = LANG==="en" ? ["Not sure what to study","Is cybersecurity in demand?","How do I apply in Qatar?","Nursing in Jordan","The prize"] : ["لا أعرف ماذا أدرس","هل الأمن السيبراني مطلوب؟","كيف أقدّم في قطر؟","التمريض في الأردن","الجائزة"];
+  function ask(text){ text=(text||"").trim(); if(!text) return; add(text,"me"); setTimeout(() => answer(text), 250); }
+  SUGG.forEach(sg => { const b=el("button",null,sg); b.type="button"; b.addEventListener("click", () => ask(sg)); $("bot-sugg").append(b); });
+  $("bot-open").textContent = t("💬 اسأل بوصلة","💬 Ask Bousla");
+  $("bot-title").textContent = t("💬 مساعد بوصلة","💬 Bousla assistant");
+  $("bot-close").setAttribute("aria-label", t("إغلاق","Close"));
+  $("bot-send").textContent = t("أرسل","Send");
+  $("bot-in").setAttribute("placeholder", t("اكتب سؤالك عن تخصص أو جامعة…","Ask about a major or a university…"));
+  $("bot-in").setAttribute("aria-label", t("سؤالك","Your question"));
+  box.setAttribute("aria-label", t("مساعد بوصلة","Bousla assistant"));
+  let greeted=false;
+  function openBot(){ box.hidden=false; $("bot-open").hidden=true; if(!greeted){ greeted=true; add(t("أهلًا! أنا مساعد بوصلة 🧭\nاسألني عن أي تخصص: ماذا يدرس، أين تدرسه، كيف تتقدّم في دول الخليج والأردن ومصر، وهل هو مطلوب.","Hi! I'm the Bousla assistant 🧭\nAsk me about any major: what it covers, where to study it, how to apply in the Gulf, Jordan and Egypt, and whether it's in demand."), "bot"); } $("bot-in").focus(); }
+  function closeBot(){ box.hidden=true; $("bot-open").hidden=false; }
+  $("bot-open").addEventListener("click", openBot);
+  $("bot-close").addEventListener("click", closeBot);
+  document.addEventListener("keydown", e => { if (e.key==="Escape" && !box.hidden) closeBot(); });
+  $("bot-form").addEventListener("submit", e => { e.preventDefault(); const v=$("bot-in").value; $("bot-in").value=""; ask(v); });
+})();
+
 const startTab = (location.hash || "").slice(1); if (TABS.includes(startTab)) show(startTab);
+if (location.hash === "#ask") $("bot-open").click();
 </script>
 </body>
 </html>
