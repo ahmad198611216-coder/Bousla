@@ -49,7 +49,8 @@ header{background:var(--navy);color:#fff;padding-top:calc(18px + env(safe-area-i
 .home{color:#fff;text-decoration:none;font-weight:700;font-size:.85rem;border:1px solid rgba(255,255,255,.5);border-radius:999px;padding:5px 12px}
 .lang{font:inherit;font-weight:800;font-size:.85rem;border:1px solid rgba(255,255,255,.5);background:transparent;color:#fff;border-radius:999px;padding:5px 12px;cursor:pointer}
 .streak{background:var(--accent);color:var(--accent-ink);border-radius:999px;padding:6px 14px;font-weight:800;white-space:nowrap;font-variant-numeric:tabular-nums;border:0;font:inherit;font-weight:800;cursor:pointer}
-nav{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-top:16px}
+nav{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:16px}
+@media (min-width:560px){nav{grid-template-columns:repeat(6,1fr)}}
 nav button{font:inherit;font-weight:700;font-size:.8rem;border:0;border-radius:12px;padding:9px 4px;background:rgba(255,255,255,.12);color:#fff;cursor:pointer;line-height:1.3}
 nav button[aria-selected="true"]{background:#fff;color:var(--navy)}
 nav button .dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--accent);margin-inline-start:5px;vertical-align:middle}
@@ -124,6 +125,21 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(-
 .board-list .nm{font-weight:700;overflow-wrap:anywhere;min-width:0}
 .nick{display:flex;gap:8px;flex-wrap:wrap}
 .nick input{flex:1 1 180px;min-width:0;font:inherit;color:var(--fg);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+/* where to study */
+.pick{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
+.pick label{display:grid;gap:4px;font-weight:700;font-size:.9rem}
+.pick select{font:inherit;font-weight:500;color:var(--fg);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px 12px;min-width:0}
+.flags{display:flex;flex-wrap:wrap;gap:6px}
+.flags button{font:inherit;font-size:.88rem;font-weight:700;border:1px solid var(--line);background:var(--bg);color:var(--fg);border-radius:999px;padding:5px 12px;cursor:pointer}
+.flags button[aria-pressed="true"]{background:var(--navy);border-color:var(--navy);color:#fff}
+.links{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.links li{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:10px 14px;display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;justify-content:space-between}
+.links a{color:inherit;font-weight:700;overflow-wrap:anywhere}
+.links .sub{font-size:.85rem;font-weight:600;color:var(--muted)}
+.cta{display:inline-block;text-decoration:none;text-align:center}
+.signal{display:inline-block;border-radius:999px;padding:3px 14px;font-weight:800;font-size:.92rem}
+.signal.req{background:var(--good);color:#fff}.signal.stag{background:var(--bad);color:#fff}.signal.mixed{background:var(--accent);color:var(--accent-ink)}.signal.none{background:var(--soft);color:var(--fg)}
+.src a{color:inherit}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
@@ -149,6 +165,7 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(-
       <button role="tab" id="t-game" aria-controls="p-game" aria-selected="false"><span data-i="tabGame"></span><span class="dot" id="d-game"></span></button>
       <button role="tab" id="t-self" aria-controls="p-self" aria-selected="false"><span data-i="tabSelf"></span><span class="dot" id="d-self"></span></button>
       <button role="tab" id="t-snake" aria-controls="p-snake" aria-selected="false"><span data-i="tabSnake"></span><span class="dot" id="d-snake"></span></button>
+      <button role="tab" id="t-uni" aria-controls="p-uni" aria-selected="false"><span data-i="tabUni"></span></button>
       <button role="tab" id="t-champ" aria-controls="p-champ" aria-selected="false"><span data-i="tabChamp"></span></button>
     </nav>
   </div>
@@ -166,6 +183,7 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(-
         <div class="box"><h3 data-i="work"></h3><ul id="m-jobs"></ul></div>
         <div class="box"><h3 data-i="skills"></h3><ul id="m-skills"></ul></div>
       </div>
+      <button class="btn" id="m-uni" type="button" data-i="uGo"></button>
     </div>
     <div class="card">
       <p class="eyebrow" data-i="quick"></p>
@@ -248,6 +266,34 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(-
     </div>
   </section>
 
+  <section id="p-uni" role="tabpanel" aria-labelledby="t-uni" hidden>
+    <div class="card">
+      <p class="eyebrow" data-i="uEyebrow"></p>
+      <h2 data-i="uTitle"></h2>
+      <div class="flags" id="u-flags" role="group"></div>
+      <div class="pick"><label><span data-i="uMajor"></span><select id="u-major"></select></label></div>
+    </div>
+    <div class="card">
+      <p class="eyebrow" data-i="uApplyEyebrow"></p>
+      <h3 id="u-apply-title"></h3>
+      <p id="u-how" style="margin:0"></p>
+      <ul class="links" id="u-portals"></ul>
+    </div>
+    <div class="card">
+      <p class="eyebrow" data-i="uMarket"></p>
+      <div class="row"><h3 id="u-mname"></h3><span class="signal" id="u-signal"></span></div>
+      <p id="u-signal-note" style="margin:0"></p>
+      <p class="muted" id="u-demand"></p>
+      <p class="muted src" id="u-src"></p>
+    </div>
+    <div class="card">
+      <p class="eyebrow" data-i="uUnis"></p>
+      <p class="muted" data-i="uUnisHelp"></p>
+      <ul class="links" id="u-unis"></ul>
+    </div>
+    <p class="muted" id="u-checked"></p>
+  </section>
+
   <section id="p-champ" role="tabpanel" aria-labelledby="t-champ" hidden>
     <div class="prize">
       <p class="eyebrow" id="c-month"></p>
@@ -298,6 +344,73 @@ const PRIZE = {
 const SUPABASE_URL = "https://jzqdwlxwrzwgjvhzjkms.supabase.co";
 const SUPABASE_KEY = "sb_publishable_ZOqluuQdnLxObiYOUUlR7A_8QiQirP4";
 
+// ---------- where to study: countries, official portals, universities, market signal ----------
+// Links checked December 2026. Demand: only Jordan publishes an official per-major list (SPAC civil-service study, 2023, still the latest).
+const UNI_CHECKED = {ar:"ديسمبر 2026", en:"December 2026"};
+const COUNTRIES = [
+ {id:"qa", f:"🇶🇦", ar:"قطر", en:"Qatar",
+  portals:[
+   {ar:"التقديم لجامعة قطر", en:"Apply to Qatar University", u:"https://apply.qu.edu.qa"},
+   {ar:"بوابة البعثات الحكومية (وزارة التربية والتعليم والتعليم العالي)", en:"Government scholarship portal (MOEHE)", u:"https://scholarship.edu.gov.qa"}],
+  how:{ar:"تقدّم مباشرة لكل جامعة من موقعها. للبعثة الحكومية سجّل في بوابة البعثات (التسجيل يفتح عادة في الصيف).", en:"Apply to each university on its own site. For a government scholarship, register on the scholarship portal (it usually opens in summer)."},
+  unis:[["جامعة قطر","Qatar University","https://www.qu.edu.qa"],["جامعة الدوحة للعلوم والتكنولوجيا","UDST","https://www.udst.edu.qa"],["جامعة حمد بن خليفة","Hamad Bin Khalifa University","https://www.hbku.edu.qa"],["جامعة لوسيل","Lusail University","https://lu.edu.qa"],["وايل كورنيل للطب - قطر","Weill Cornell Medicine-Qatar","https://qatar-weill.cornell.edu"],["تكساس إي أند أم في قطر","Texas A&M University at Qatar","https://www.qatar.tamu.edu"],["كارنيجي ميلون في قطر","Carnegie Mellon University in Qatar","https://www.qatar.cmu.edu"]],
+  demand:{ar:"لا تنشر قطر قائمة رسمية بنسب التشبّع لكل تخصص. أقرب مؤشر رسمي: التخصصات التي تطرحها خطة البعثات الحكومية كل عام وفق احتياجات الجهات الحكومية.", en:"Qatar does not publish an official saturation list per major. The closest official signal: the majors offered each year in the government scholarship plan, based on government needs.", src:"https://scholarship.edu.gov.qa", srcN:{ar:"بوابة البعثات",en:"Scholarship portal"}}},
+ {id:"sa", f:"🇸🇦", ar:"السعودية", en:"Saudi Arabia",
+  portals:[{ar:"منصة «قبول» الوطنية للقبول الموحد", en:"Qabool: national unified admission platform", u:"https://www.uap.sa"}],
+  how:{ar:"تقدّم على الجامعات الحكومية والكليات التقنية من منصة «قبول» بالدخول عبر النفاذ الوطني، ثم رتّب رغباتك.", en:"Apply to public universities and technical colleges through Qabool, signing in with National Single Sign-On, then rank your choices."},
+  unis:[["جامعة الملك سعود","King Saud University","https://ksu.edu.sa"],["جامعة الملك عبدالعزيز","King Abdulaziz University","https://www.kau.edu.sa"],["جامعة الملك فهد للبترول والمعادن","KFUPM","https://www.kfupm.edu.sa"],["جامعة الإمام عبدالرحمن بن فيصل","Imam Abdulrahman Bin Faisal University","https://www.iau.edu.sa"],["جامعة أم القرى","Umm Al-Qura University","https://uqu.edu.sa"],["جامعة الأميرة نورة","Princess Nourah University","https://www.pnu.edu.sa"]],
+  demand:{ar:"لا توجد قائمة رسمية منشورة بنسب التشبّع لكل تخصص. منصة «قبول» تعرض مؤشرات لحظية عن التنافس على كل برنامج أثناء التقديم.", en:"There is no official published saturation list per major. Qabool shows live indicators of competition for each programme while you apply.", src:"https://www.uap.sa", srcN:{ar:"منصة قبول",en:"Qabool"}}},
+ {id:"ae", f:"🇦🇪", ar:"الإمارات", en:"UAE",
+  portals:[{ar:"وزارة التعليم العالي والبحث العلمي: نظام التسجيل الوطني الموحد", en:"MoHESR: national unified registration", u:"https://www.mohesr.gov.ae"}],
+  how:{ar:"المواطنون وأبناء المواطنات يتقدمون للجامعات الاتحادية عبر خدمات الوزارة، وتعتمد كثير من الجامعات على نتائج اختبار EmSAT. الطلبة الدوليون يتقدمون من موقع كل جامعة.", en:"Emiratis and children of Emirati mothers apply to federal universities through the ministry's services; many universities use EmSAT results. International students apply on each university's site."},
+  unis:[["جامعة الإمارات العربية المتحدة","UAE University","https://www.uaeu.ac.ae"],["جامعة خليفة","Khalifa University","https://www.ku.ac.ae"],["جامعة زايد","Zayed University","https://www.zu.ac.ae"],["كليات التقنية العليا","Higher Colleges of Technology","https://www.hct.ac.ae"],["جامعة الشارقة","University of Sharjah","https://www.sharjah.ac.ae"],["الجامعة الأمريكية في الشارقة","American University of Sharjah","https://www.aus.edu"]],
+  demand:{ar:"لا توجد قائمة رسمية منشورة بنسب التشبّع لكل تخصص.", en:"There is no official published saturation list per major.", src:"https://www.mohesr.gov.ae", srcN:{ar:"وزارة التعليم العالي",en:"MoHESR"}}},
+ {id:"kw", f:"🇰🇼", ar:"الكويت", en:"Kuwait",
+  portals:[
+   {ar:"جامعة الكويت: القبول والتسجيل", en:"Kuwait University admissions", u:"https://www.ku.edu.kw"},
+   {ar:"الهيئة العامة للتعليم التطبيقي والتدريب", en:"PAAET (applied education)", u:"https://www.paaet.edu.kw"},
+   {ar:"خطة البعثات الحالية (وزارة التعليم العالي)", en:"Current scholarship plan (MOHE)", u:"https://e.gov.kw/sites/kgoArabic/Pages/eServices/MOHE/CurrentScholarshipPlan.aspx"}],
+  how:{ar:"التقديم لجامعة الكويت إلكتروني من موقعها في فترة يعلنها كل صيف، وللهيئة من موقعها، وللبعثات من خطة وزارة التعليم العالي.", en:"Apply to Kuwait University online on its site during the window it announces each summer, to PAAET on its site, and for scholarships through the MOHE plan."},
+  unis:[["جامعة الكويت","Kuwait University","https://www.ku.edu.kw"],["الهيئة العامة للتعليم التطبيقي والتدريب","PAAET","https://www.paaet.edu.kw"],["الجامعة الأمريكية في الكويت","American University of Kuwait","https://www.auk.edu.kw"],["جامعة الخليج للعلوم والتكنولوجيا","GUST","https://www.gust.edu.kw"]],
+  demand:{ar:"ديوان الخدمة المدنية يعلن في كل فترة تسجيل بنظام التوظيف المركزي التخصصات التي تحتاجها الجهات الحكومية (الفترة 95: من 4 إلى 18 ديسمبر 2026). راجع الإعلان قبل اختيار تخصصك.", en:"The Civil Service Commission announces, for each central-employment registration period, which majors government bodies need (period 95: 4 to 18 December 2026). Check the announcement before choosing.", src:"https://www.csc.gov.kw", srcN:{ar:"ديوان الخدمة المدنية",en:"Civil Service Commission"}}},
+ {id:"om", f:"🇴🇲", ar:"عُمان", en:"Oman",
+  portals:[{ar:"مركز القبول الموحد", en:"Higher Education Admission Center (HEAC)", u:"https://www.heac.gov.om"}],
+  how:{ar:"أنشئ حسابًا في موقع مركز القبول الموحد في فترة التسجيل، ثم رتّب البرامج التي تريدها؛ يوزّع المركز المقاعد والبعثات تنافسيًا.", en:"Create an account on the HEAC website during registration, then rank the programmes you want; HEAC allocates seats and scholarships competitively."},
+  unis:[["جامعة السلطان قابوس","Sultan Qaboos University","https://www.squ.edu.om"],["جامعة التقنية والعلوم التطبيقية","University of Technology and Applied Sciences","https://www.utas.edu.om"],["جامعة نزوى","University of Nizwa","https://www.unizwa.edu.om"],["جامعة ظفار","Dhofar University","https://www.du.edu.om"]],
+  demand:{ar:"لا توجد قائمة رسمية بنسب التشبّع لكل تخصص. مؤشر مفيد من مركز القبول: أكثر مجال التحاقًا هو الإدارة والتجارة (25.6% من الملتحقين)، أي أن المنافسة على وظائفه أعلى.", en:"There is no official saturation list per major. A useful HEAC signal: the most-enrolled field is Management & Commerce (25.6% of entrants), so competition for its jobs is higher.", src:"https://www.heac.gov.om", srcN:{ar:"مركز القبول الموحد",en:"HEAC"}}},
+ {id:"bh", f:"🇧🇭", ar:"البحرين", en:"Bahrain",
+  portals:[
+   {ar:"جامعة البحرين: القبول والتسجيل", en:"University of Bahrain admissions", u:"https://www.uob.edu.bh"},
+   {ar:"وزارة التربية والتعليم: البعثات والمنح", en:"Ministry of Education: scholarships", u:"https://moe.gov.bh"}],
+  how:{ar:"تقدّم لكل جامعة من موقعها. البعثات الحكومية من الخدمة الإلكترونية لوزارة التربية والتعليم (تفتح عادة في يوليو).", en:"Apply to each university on its site. Government scholarships go through the Ministry of Education e-service (usually opens in July)."},
+  unis:[["جامعة البحرين","University of Bahrain","https://www.uob.edu.bh"],["بوليتكنك البحرين","Bahrain Polytechnic","https://www.polytechnic.bh"],["جامعة الخليج العربي","Arabian Gulf University","https://www.agu.edu.bh"]],
+  demand:{ar:"لا توجد قائمة رسمية منشورة بنسب التشبّع لكل تخصص.", en:"There is no official published saturation list per major.", src:"https://moe.gov.bh", srcN:{ar:"وزارة التربية والتعليم",en:"Ministry of Education"}}},
+ {id:"jo", f:"🇯🇴", ar:"الأردن", en:"Jordan",
+  portals:[{ar:"وحدة تنسيق القبول الموحد", en:"Unified Admission Coordination Unit", u:"https://www.admhec.gov.jo"}],
+  how:{ar:"للجامعات الرسمية: قدّم طلبًا إلكترونيًا واحدًا من موقع القبول الموحد (قسم مرحلة البكالوريوس) في الموعد المعلن بعد نتائج التوجيهي، وادفع رسم الطلب عبر إي-فواتيركم.", en:"For public universities: submit one online application on the unified admission site (bachelor's section) in the window after Tawjihi results, and pay the fee via eFAWATEERcom."},
+  unis:[["الجامعة الأردنية","University of Jordan","https://www.ju.edu.jo"],["جامعة العلوم والتكنولوجيا الأردنية","Jordan University of Science and Technology","https://www.just.edu.jo"],["جامعة اليرموك","Yarmouk University","https://www.yu.edu.jo"],["الجامعة الهاشمية","Hashemite University","https://hu.edu.jo"],["جامعة البلقاء التطبيقية","Al-Balqa Applied University","https://www.bau.edu.jo"],["جامعة مؤتة","Mutah University","https://www.mutah.edu.jo"]],
+  demand:{ar:"قائمة رسمية من دراسة العرض والطلب لديوان الخدمة المدنية (هيئة الخدمة والإدارة العامة حاليًا) لعام 2023، وما زالت أحدث قائمة منشورة. تعكس حاجة الوظائف الحكومية لا القطاع الخاص.", en:"An official list from the civil-service supply-and-demand study (now the Public Service and Administration Authority), 2023, still the latest published. It reflects government jobs, not the private sector.", src:"https://www.spac.gov.jo", srcN:{ar:"هيئة الخدمة والإدارة العامة",en:"Public Service and Administration Authority"}}},
+ {id:"eg", f:"🇪🇬", ar:"مصر", en:"Egypt",
+  portals:[{ar:"موقع التنسيق الإلكتروني للجامعات الحكومية", en:"Online coordination (tansik) for public universities", u:"https://tansik.digital.gov.eg"}],
+  how:{ar:"سجّل رغباتك برقم الجلوس في موقع التنسيق خلال مراحل التنسيق المعلنة بعد نتيجة الثانوية العامة. يعرض الموقع الحدود الدنيا للكليات في الأعوام السابقة.", en:"Enter your choices with your seat number on the tansik site during the announced rounds after Thanaweya Amma results. The site shows each faculty's minimum scores from previous years."},
+  unis:[["جامعة القاهرة","Cairo University","https://cu.edu.eg"],["جامعة عين شمس","Ain Shams University","https://www.asu.edu.eg"],["جامعة الإسكندرية","Alexandria University","https://www.alexu.edu.eg"],["جامعة المنصورة","Mansoura University","https://www.mans.edu.eg"],["جامعة أسيوط","Assiut University","https://www.aun.edu.eg"]],
+  demand:{ar:"لا توجد قائمة رسمية بنسب التشبّع لكل تخصص. الحدود الدنيا في موقع التنسيق تقيس التنافس على القبول، لا فرص العمل بعد التخرج.", en:"There is no official saturation list per major. The minimum scores on tansik measure competition for admission, not jobs after graduation.", src:"https://tansik.digital.gov.eg", srcN:{ar:"موقع التنسيق",en:"Tansik"}}}
+];
+// Jordan official signal per major (index in MAJORS_ALL). req = needed, stag = expected to stop accepting (saturated), mixed.
+const JO_DEMAND = {
+ 0:{k:"req", ar:"مطلوب: الطب ضمن المهن الطبية المطلوبة.", en:"Needed: medicine is on the list of needed medical jobs."},
+ 3:{k:"req", ar:"مطلوب للإناث: التمريض ضمن المهن الطبية المطلوبة.", en:"Needed for women: nursing is on the needed medical list."},
+ 11:{k:"req", ar:"مطلوب: الأمن السيبراني ضمن التخصصات الرقمية المطلوبة.", en:"Needed: cybersecurity is on the needed digital list."},
+ 12:{k:"req", ar:"مطلوب: علم البيانات والذكاء الاصطناعي ضمن التخصصات الرقمية المطلوبة.", en:"Needed: data science and AI are on the needed digital list."},
+ 26:{k:"req", ar:"مطلوب في التعليم: الرياضيات ضمن تخصصات المعلمين المطلوبة.", en:"Needed in teaching: maths is on the needed teachers' list."},
+ 13:{k:"stag", ar:"مشبع: إدارة الأعمال (إناث) والعلوم الإدارية (ذكور) ضمن التخصصات المتوقع إيقاف استقبالها.", en:"Saturated: business administration (women) and administrative sciences (men) are expected to stop being accepted."},
+ 15:{k:"stag", ar:"مشبع: العلوم المصرفية والمالية متوقع إيقاف استقبالها.", en:"Saturated: banking and finance are expected to stop being accepted."},
+ 20:{k:"stag", ar:"مشبع: اللغات الأجنبية متوقع إيقاف استقبالها.", en:"Saturated: foreign languages are expected to stop being accepted."},
+ 21:{k:"stag", ar:"مشبع: العلوم السياسية متوقع إيقاف استقبالها.", en:"Saturated: political science is expected to stop being accepted."},
+ 27:{k:"stag", ar:"مشبع: البيئة والدراسات البيئية متوقع إيقاف استقبالها.", en:"Saturated: environment and environmental studies are expected to stop being accepted."},
+ 19:{k:"mixed", ar:"متفاوت: «معلم صف» للذكور مشبع، بينما معلمو الرياضيات والفيزياء واللغة العربية مطلوبون.", en:"Mixed: class teacher (men) is saturated, while maths, physics and Arabic teachers are needed."}
+};
+
 // ---------- interface text ----------
 const STR = {
   brand:{ar:"بوصلة اليوم",en:"Bousla Today"},
@@ -307,6 +420,15 @@ const STR = {
   tabSelf:{ar:"اكتشف نفسك",en:"Discover yourself"},
   tabSnake:{ar:"مسار البوصلة",en:"Compass Path"},
   tabChamp:{ar:"🏆 الأبطال",en:"🏆 Champions"},
+  tabUni:{ar:"🎓 أين أدرس؟",en:"🎓 Where to study"},
+  uGo:{ar:"🎓 أين أدرس هذا التخصص وكيف أتقدّم؟",en:"🎓 Where can I study this and how do I apply?"},
+  uEyebrow:{ar:"الجامعات والتقديم وسوق العمل",en:"Universities, applying and jobs"},
+  uTitle:{ar:"اختر الدولة والتخصص",en:"Pick a country and a major"},
+  uMajor:{ar:"التخصص",en:"Major"},
+  uApplyEyebrow:{ar:"كيف تتقدّم؟",en:"How to apply"},
+  uMarket:{ar:"مؤشر الطلب في سوق العمل",en:"Job-market signal"},
+  uUnis:{ar:"جامعات رئيسية",en:"Main universities"},
+  uUnisHelp:{ar:"لا تطرح كل جامعة كل تخصص. اضغط «ابحث عن التخصص» لترى هل يُدرَّس في تلك الجامعة.",en:"Not every university offers every major. Tap “Find this major” to check if that university teaches it."},
   study:{ar:"ماذا ستدرس؟",en:"What you'll study"},
   work:{ar:"أين ستعمل؟",en:"Where you'll work"},
   skills:{ar:"مهارات يحتاجها",en:"Skills it needs"},
@@ -401,7 +523,7 @@ function renderDots(){
 }
 
 // ---------- tabs ----------
-const TABS = ["major","game","self","snake","champ"];
+const TABS = ["major","game","self","snake","uni","champ"];
 function show(name){
   TABS.forEach(x => { $("t-"+x).setAttribute("aria-selected", x===name ? "true":"false"); $("p-"+x).hidden = x!==name; });
   if (name !== "snake" && window.snakePause) window.snakePause();
@@ -411,10 +533,54 @@ function show(name){
 TABS.forEach(x => $("t-"+x).addEventListener("click", () => show(x)));
 $("streak").addEventListener("click", () => show("champ"));
 
+// ---------- where to study ----------
+const uni = { c: store.get("uni_country", "qa"), m: DAY % MAJORS.length };
+(function(){
+  const fl = $("u-flags"); fl.setAttribute("aria-label", t("الدولة","Country"));
+  COUNTRIES.forEach(c => { const b = el("button", null, c.f + " " + c[LANG]); b.type="button"; b.dataset.c=c.id; b.addEventListener("click", () => { uni.c=c.id; store.set("uni_country", c.id); renderUni(); }); fl.append(b); });
+  const sel = $("u-major");
+  MAJORS.map((m,i)=>({m,i})).sort((a,b)=>a.m.n.localeCompare(b.m.n, LANG)).forEach(({m,i}) => { const o=el("option", null, m.n); o.value=i; sel.append(o); });
+  sel.addEventListener("change", () => { uni.m = +sel.value; renderUni(); });
+  $("u-checked").textContent = t("الروابط رسمية وتم التحقق منها في " + UNI_CHECKED.ar + ". مواعيد التقديم تتغير كل عام، فتأكد منها في الموقع الرسمي.", "Official links, checked in " + UNI_CHECKED.en + ". Dates change every year, so confirm them on the official site.");
+})();
+function ext(a){ a.target="_blank"; a.rel="noopener"; return a; }
+function renderUni(){
+  const c = COUNTRIES.find(x => x.id===uni.c) || COUNTRIES[0];
+  const m = MAJORS[uni.m];
+  [...$("u-flags").children].forEach(b => b.setAttribute("aria-pressed", b.dataset.c===c.id ? "true":"false"));
+  $("u-major").value = uni.m;
+  $("u-apply-title").textContent = t("التقديم في ","Applying in ") + c[LANG];
+  $("u-how").textContent = c.how[LANG];
+  $("u-portals").replaceChildren(...c.portals.map(p => { const li=el("li"); const a=ext(el("a", null, p[LANG])); a.href=p.u; li.append(a, el("span","sub", new URL(p.u).hostname.replace(/^www\./,""))); return li; }));
+  $("u-mname").textContent = m.n + " · " + c[LANG];
+  const sig = $("u-signal"), note = $("u-signal-note");
+  if (c.id === "jo"){
+    const d = JO_DEMAND[uni.m];
+    const k = d ? d.k : "none";
+    sig.className = "signal " + k;
+    sig.textContent = {req:t("مطلوب","Needed"), stag:t("مشبع","Saturated"), mixed:t("متفاوت","Mixed"), none:t("غير مصنّف","Not listed")}[k];
+    note.textContent = d ? d[LANG] : t("هذا التخصص ليس في قائمة المطلوب ولا في قائمة المشبع، أي أن الطلب عليه متوسط في الوظائف الحكومية.","This major is on neither the needed nor the saturated list, so government demand for it is average.");
+  } else {
+    sig.className = "signal none"; sig.textContent = t("لا توجد نسبة رسمية","No official rate");
+    note.textContent = t("لن نعرض لك نسبة مخترعة. هذا ما تنشره الجهات الرسمية:","We won't show you a made-up number. Here is what official bodies publish:");
+  }
+  $("u-demand").textContent = c.demand[LANG];
+  const src = $("u-src"); const a = ext(el("a", null, c.demand.srcN[LANG])); a.href = c.demand.src;
+  src.replaceChildren(document.createTextNode(t("المصدر: ","Source: ")), a);
+  $("u-unis").replaceChildren(...c.unis.map(u => {
+    const li = el("li"); const a = ext(el("a", null, LANG==="en" ? u[1] : u[0])); a.href = u[2];
+    const host = new URL(u[2]).hostname.replace(/^www\./,"");
+    const s = ext(el("a", "sub", t("🔎 ابحث عن التخصص","🔎 Find this major"))); s.href = "https://www.google.com/search?q=" + encodeURIComponent("site:" + host + " " + m.n);
+    li.append(a, s); return li; }));
+}
+function openUni(i){ if (i!=null) uni.m = i; renderUni(); show("uni"); window.scrollTo({top:0, behavior:"smooth"}); }
+renderUni();
+
 // ---------- major of the day ----------
 (function(){
   const m = MAJORS[DAY % MAJORS.length];
   $("m-name").textContent = m.n; $("m-area").textContent = AREAS[m.a]; $("m-desc").textContent = m.d;
+  $("m-uni").addEventListener("click", () => openUni(DAY % MAJORS.length));
   $("m-study").replaceChildren(...li(m.s)); $("m-jobs").replaceChildren(...li(m.c)); $("m-skills").replaceChildren(...li(m.k));
   const r = rng(DAY*7+3);
   const others = shuffle(MAJORS.filter(x => x.a !== m.a), r).slice(0,3).map(x => x.c[0]);
